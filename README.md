@@ -1,98 +1,136 @@
-# React + TypeScript + Vite
+# FerreGest - Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Interfaz web de **FerreGest**, sistema de gestión de inventario para ferretería desarrollado como parte del Trabajo Final Integrador (TPI) de la Tecnicatura Universitaria en Programación de la UTN - Facultad Regional Bahía Blanca.
 
-Currently, two official plugins are available:
+La aplicación está construida en **React + TypeScript + Vite** y consume la API RESTful del backend (`/api/v1`), incorporando control de acceso basado en roles (RBAC), búsqueda y paginado en tiempo real, alertas visuales de reposición y exportación de listados a **Excel** y **PDF**.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## Tecnologías utilizadas
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **React 19 + TypeScript** – Desarrollo de componentes tipados.
+- **Vite** – Empaquetador y servidor de desarrollo con HMR.
+- **React Router DOM** – Enrutamiento de vistas públicas y privadas protegidas por sesión.
+- **Lucide React** – Iconografía de interfaz.
+- **XLSX / jsPDF** – Exportación de tablas a hojas de cálculo (`.xlsx`) y documentos (`.pdf`).
 
-## Expanding the ESLint configuration
+---
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Funcionalidades principales
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- **Dashboard en tiempo real (`HomePage`):** Indicadores de artículos activos, alertas de stock mínimo, conteo de entradas/salidas y monitoreo de estado de conexión con la API.
+- **Control de Acceso por Roles (RBAC):** Lógica centralizada en `src/utils/permisos.ts` que adapta dinámicamente la navegación lateral, los accesos rápidos y las acciones disponibles (`crear`, `editar`, `eliminar`) según el rol (`Administrador`, `Encargado` o `Empleado`).
+- **Módulo de Productos:** Catálogo paginado con búsqueda por código o nombre, filtro por categoría, ordenamiento por columnas, badges de alerta (`BAJO STOCK` / `OK`) y exportación a Excel/PDF.
+- **Módulo de Categorías:** Administración completa de rubros y familias de artículos.
+- **Módulo de Proveedores:** Directorio comercial con datos de contacto, teléfono, email y dirección (restringido a `Administrador` y `Encargado`).
+- **Módulo de Movimientos de Stock:** Historial trazable de ingresos y egresos con etiquetas visuales (`ENTRADA` / `SALIDA`), resolución automática de nombres de producto, búsqueda combinada por motivo o artículo y registro con actualización directa de inventario.
+- **Perfil y Autenticación:** Inicio de sesión, registro, recuperación de contraseña y visualización de datos del usuario autenticado.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+---
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Estructura del proyecto
 
+```text
+ferreteria-fronted/
+│
+├── public/
+├── src/
+│   ├── api/
+│   │   ├── apiClient.ts           # Cliente HTTP base (Fetch) apuntando a VITE_API_URL
+│   │   ├── categoriaApi.ts        # Servicios específicos del módulo Categorías
+│   │   └── productoApi.ts         # Servicios específicos del módulo Productos
+│   │
+│   ├── components/
+│   │   └── layout/
+│   │       └── MainLayout.tsx     # Estructura principal (Sidebar dinámico, Topbar y Footer)
+│   │
+│   ├── context/
+│   │   └── AuthContext.tsx        # Estado global de sesión, usuario activo y persistencia
+│   │
+│   ├── hooks/
+│   │   └── useAuth.ts             # Hook personalizado para consumir AuthContext
+│   │
+│   ├── pages/
+│   │   ├── auth/                  # Vistas de Login, Registro y Recuperación de clave
+│   │   ├── categorias/            # CategoriaListPage y CategoriaDetailPage
+│   │   ├── movimientos/           # MovimientosListPage y MovimientoDetailPage
+│   │   ├── productos/             # ProductoListPage y ProductoDetailPage
+│   │   ├── proveedores/           # ProveedoresListPage y ProveedorDetailPage
+│   │   ├── HomePage.tsx           # Panel general de métricas y accesos rápidos
+│   │   └── ProfilePage.tsx        # Perfil del usuario logueado
+│   │
+│   ├── types/                     # Interfaces TypeScript (api, categoria, movimiento, producto, proveedor)
+│   │
+│   ├── utils/
+│   │   ├── exportCategorias.ts    # Exportación Excel/PDF de Categorías
+│   │   ├── exportMovimientos.ts   # Exportación Excel/PDF de Movimientos
+│   │   ├── exportProductos.ts     # Exportación Excel/PDF de Productos
+│   │   ├── exportProveedores.ts   # Exportación Excel/PDF de Proveedores
+│   │   └── permisos.ts            # Matriz centralizada de permisos por rol y módulo
+│   │
+│   ├── App.css
+│   ├── App.tsx                    # Definición de rutas públicas y privadas
+│   ├── index.css
+│   └── main.tsx
+│
+├── sample.env                     # Plantilla de variables de entorno
+├── package.json
+├── tsconfig.json
+└── vite.config.ts
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+---
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Instalación y ejecución
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### Requisitos previos
 
+- **Node.js** (v18 o superior)
+- **npm**
+- Servidor backend de **FerreGest** en ejecución
+
+### 1. Clonar el repositorio e instalar dependencias
+
+```bash
+git clone [https://github.com/JuanBraun/ferreteria-fronted.git](https://github.com/JuanBraun/ferreteria-fronted.git)
+cd ferreteria-fronted
+npm install
 ```
 
-src/
-├── api/
-│   └── axiosOrFetchClient.ts   # Fetch wrapper apuntando a VITE_API_URL que lee { msg, code, data }
-├── context/
-│   └── AuthContext.tsx         # Guarda el usuario logueado, token mock y rol (Administrador/Empleado/Encargado)
-├── components/
-│   ├── layout/
-│   │   ├── MainLayout.tsx      # Contenedor con Sidebar + Header + Outlet + Footer
-│   │   ├── Sidebar.tsx         # Menú lateral (Home, Productos, Categorías, Proveedores, Movimientos, Perfil)
-│   │   ├── Header.tsx          # Barra superior con usuario actual y botón Cerrar Sesión
-│   │   └── Footer.tsx          # Pie de página institucional
-│   └── common/
-│       └── DataTable.tsx       # Tabla reutilizable con paginado, selector de límite y buscador (clave para los 4)
-├── pages/
-│   ├── auth/
-│   │   ├── LoginPage.tsx       # Conectado a POST /api/v1/auth/login
-│   │   ├── RegisterPage.tsx    # Conectado a POST /api/v1/auth/register
-│   │   └── RecoverPage.tsx     # Conectado a POST /api/v1/auth/recover
-│   ├── HomePage.tsx            # Accesos rápidos y Dashboard con métricas mockeadas
-│   ├── ProfilePage.tsx         # Vista del perfil del usuario logueado
-│   └── movimientos/            # Tu módulo individual (Listado + Detalle/Formulario + Exportar)
-└── App.tsx                     # Definición de rutas públicas y privadas
+### 2. Configurar variables de entorno
+
+Crear un archivo `.env` en la raíz del proyecto tomando como base `sample.env`:
+
+```env
+VITE_API_URL=http://localhost:3000/api/v1
+```
+
+*(Para entornos desplegados, reemplazar por la URL pública de la API en Render).*
+
+### 3. Comandos disponibles
+
+- **Modo desarrollo** (inicia en `http://localhost:5173`):
+  ```bash
+  npm run dev
+  ```
+- **Verificar reglas de código (ESLint):**
+  ```bash
+  npm run lint
+  ```
+- **Compilar para producción** (verificación TypeScript + bundle en `dist/`):
+  ```bash
+  npm run build
+  ```
+
+---
+
+## Matriz de permisos por rol (RBAC)
+
+La interfaz adapta automáticamente sus vistas y controles según el rol del usuario autenticado:
+
+| Módulo | Administrador | Encargado | Empleado (Mostrador) |
+|---|---|---|---|
+| **Productos** | Ver · Crear · Editar · Eliminar | Ver · Crear · Editar | Solo lectura (Ver y Exportar) |
+| **Categorías** | Ver · Crear · Editar · Eliminar | Ver · Crear · Editar | Solo lectura (Ver y Exportar) |
+| **Proveedores** | Ver · Crear · Editar · Eliminar | Ver · Crear · Editar · Eliminar | Sin acceso (oculto en menú) |
+| **Movimientos** | Ver · Crear · Editar · Eliminar | Ver · Crear · Editar · Eliminar | Ver · Exportar · Registrar nuevos |
