@@ -6,6 +6,13 @@ La aplicación está construida en **React + TypeScript + Vite** y consume la AP
 
 ---
 
+## Despliegue en Producción
+
+* **Frontend (Vercel):** https://ferreteria-fronted-ts6q.vercel.app
+* **Backend API (Render):** https://ferreteria-backend-4p18.onrender.com
+
+---
+
 ## Tecnologías utilizadas
 
 - **React 19 + TypeScript** – Desarrollo de componentes tipados.
